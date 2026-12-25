@@ -2,9 +2,9 @@
 
 Nix packaging for [Mister Download Manager](https://misterdownloadmanager.com)
 (`misterdownloadmanager`), built from the upstream
-[`v0.5.2`](https://github.com/anefzaoui/misterdownloadmanager/tree/v0.5.2)
+[`v0.6.1`](https://github.com/anefzaoui/misterdownloadmanager/tree/v0.6.1)
 release tag (commit
-[`605a0c7`](https://github.com/anefzaoui/misterdownloadmanager/commit/605a0c74e50361afe77bf1721d7172636bd5c57e)).
+[`1783656`](https://github.com/anefzaoui/misterdownloadmanager/commit/1783656c2da093d0f402bed3969c61a1152c1b0f)).
 The version comes from the workspace `Cargo.toml` at that tag.
 
 This is an unofficial packaging repository, not affiliated with the upstream
@@ -82,7 +82,7 @@ the terminal.
   winit and glutin load X11 or Wayland plus OpenGL/EGL at run time. wgpu loads
   Vulkan only when that renderer is selected (View → Draw with → Vulkan).
 - **GPLv3 §5(a) notices and licensing.** Both source patches inject a dated
-  `Modified by misterdm-nix (2026-11-10)` comment into the changed Rust file.
+  `Modified by misterdm-nix (2026-12-25)` comment into the changed Rust file.
   The packaging and patches are GPL-3.0-or-later; see [`LICENSE`](LICENSE) for
   the GPLv3 text and [`NOTICE`](NOTICE) for the packaging notice.
 
@@ -107,23 +107,20 @@ pinned source:
 - `pulseaudio` (`paplay`) and `alsa-utils` (`aplay`): download and queue sounds
   (`play_sound` tries `paplay`, then `aplay`).
 
-TLS verification is left to `rustls-platform-verifier` (through rustls/reqwest),
-so the platform's CA configuration is authoritative; this package pins no
-certificate bundle. A real HTTPS download through the CLI was used to verify
-this (see Verification).
+TLS verification is left to the upstream TLS backends and the platform's CA
+configuration; this package pins no certificate bundle. The 0.6.x browser-like
+connection uses BoringSSL, for which the recipe supplies CMake, libclang through
+`rustPlatform.bindgenHook`, Perl and Git.
 
 The executable does not link the windowing libraries; winit and glutin load
 X11 or Wayland plus OpenGL/EGL at run time. File dialogs use rfd's default XDG
 desktop portal backend, so a desktop portal service is needed for them (on
 NixOS: `xdg.portal`).
 
-Video downloads use `yt-dlp` and `ffmpeg`. MDM can install its own signed
-`yt-dlp` and `gallery-dl` into its data folder; a program chosen in Helpers →
-Use another program takes priority, then MDM's own copy, then one found on
-`PATH` (`docs/video.md` at the tag). On Linux MDM does not install ffmpeg
-itself — its CLI offers `install-ffmpeg` for Windows only ("elsewhere the
-system's") — so this package supplies `ffmpeg` in the wrapper's `PATH`.
-`yt-dlp` and `gallery-dl` are deliberately not pinned here.
+Video downloads use `yt-dlp` and `ffmpeg`. MDM can install and update its own
+signed `yt-dlp`, `ffmpeg` and `gallery-dl` copies; helper selection and system
+fallback follow `docs/video.md` at the tag. The wrapper supplies `ffmpeg` on
+`PATH` as a fallback. `yt-dlp` and `gallery-dl` are deliberately not pinned here.
 
 Browser integration is set up by the app itself at each start: it registers
 `misterdownloadmanager-nmhost` for the browsers it finds. The app opens the
@@ -133,16 +130,15 @@ Chrome Web Store or addons.mozilla.org to add the extension.
 
 Exercised while packaging this flake:
 
-- `nix build .#default` and `nix flake check`
-- `misterdownloadmanager-cli --version` → `mdm-cli 0.5.2`
-- a real HTTPS download through `misterdownloadmanager-cli --json get`
-- a headless Xvfb launch (Mesa llvmpipe) that created the main window titled
-  "Mister Download Manager 0.5.2" and the language chooser
-- headless server mode (`--headless`), which printed its remote-control address
-  and stopped cleanly on SIGTERM
+- `nix build --impure --no-update-lock-file .#default`
+- `nix flake check --impure --no-update-lock-file`
+- all four expected executables present in the installed output
+- `misterdownloadmanager-cli --version` → `mdm-cli 0.6.1`
 
 Not exercised:
 
+- a real HTTPS download through `misterdownloadmanager-cli --json get`
+- a headless GUI launch or headless server mode (`--headless`)
 - installing the browser extension from the store
 - completing a file-dialog interaction through the desktop portal
 - an actual video download with `yt-dlp`/`ffmpeg`
@@ -169,9 +165,9 @@ and GPL-3.0-or-later notice for the Nix packaging and patches.
 
 Mister Download Manager itself is GPL-3.0-or-later, copyright its upstream
 authors. It is built from tag
-[`v0.5.2`](https://github.com/anefzaoui/misterdownloadmanager/tree/v0.5.2)
+[`v0.6.1`](https://github.com/anefzaoui/misterdownloadmanager/tree/v0.6.1)
 (commit
-[`605a0c7`](https://github.com/anefzaoui/misterdownloadmanager/commit/605a0c74e50361afe77bf1721d7172636bd5c57e)).
+[`1783656`](https://github.com/anefzaoui/misterdownloadmanager/commit/1783656c2da093d0f402bed3969c61a1152c1b0f)).
 The two patches are applied by `postPatch` in
 [`pkgs/misterdownloadmanager.nix`](pkgs/misterdownloadmanager.nix), with the
 dated modification notices described above. Upstream's `LICENSE` and

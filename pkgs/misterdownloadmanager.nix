@@ -8,6 +8,9 @@
   imagemagick,
   cmake,
   pkg-config,
+  perl,
+  gitMinimal,
+  zstd,
   aws-lc,
   ffmpeg,
   alsa-utils,
@@ -66,45 +69,61 @@ let
 in
 rustPlatform.buildRustPackage {
   pname = "misterdownloadmanager";
-  version = "0.5.2";
+  version = "0.6.1";
 
   src = fetchFromGitHub {
     owner = "anefzaoui";
     repo = "misterdownloadmanager";
-    rev = "605a0c74e50361afe77bf1721d7172636bd5c57e";
-    hash = "sha256-WRBG1npj6+//0YjWooMmw03ngVRkDx1WyhvwOL2+7sc=";
+    rev = "v0.6.1";
+    hash = "sha256-Gkg4uNnQ7q0V7jtV/kG6fTowvBcS9koZmLYXpM/1bWM=";
   };
 
-  # The workspace's git dependencies (storytold/craft-libs, the egui and winit forks, and
-  # anefzaoui/rqbit), keyed by package name-version as importCargoLock expects; all crates
-  # from one repository share that repository's tree hash.
+  # The workspace's git dependencies, keyed by package name-version as importCargoLock
+  # expects; all crates from one repository share that repository's tree hash.
   cargoLock = {
     lockFile = ./Cargo.lock;
     outputHashes = {
-      "craft-atomic-0.1.0" = "sha256-6Q6qpUD73D9aUntjL9g9ovJHXwsWzQZpxsvlGsxEZmI=";
-      "craft-i18n-0.1.0" = "sha256-6Q6qpUD73D9aUntjL9g9ovJHXwsWzQZpxsvlGsxEZmI=";
-      "ecolor-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "eframe-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "egui-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "egui-wgpu-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "egui-winit-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "egui_extras-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "egui_glow-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "emath-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "epaint-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "epaint_default_fonts-0.37.0" = "sha256-DJMKiXh4+gb9iWz7gzLzqvc2wphKlzGyftS/JeC/sW8=";
-      "librqbit-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-bencode-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-buffers-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-clone-to-owned-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-core-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-dht-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-lsd-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-peer-protocol-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-sha1-wrapper-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-tracker-comms-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "librqbit-upnp-9.1.0" = "sha256-HG8QU12drTXWYCrTFhd/XbJLhpXR7Z7jf5wDzqzsH4k=";
-      "winit-0.30.13" = "sha256-+67bk7cqhM5VHqROL3PeghmhKJvlPIxhU73ay45vaxw=";
+      "accesskit-0.25.2" = "sha256-4uyNCsloL3UJuRDDWg/JX3JaA7xkOmEEemowGxvLx7U=";
+      "accesskit_android-0.9.1" = "sha256-4uyNCsloL3UJuRDDWg/JX3JaA7xkOmEEemowGxvLx7U=";
+      "accesskit_consumer-0.39.2" = "sha256-4uyNCsloL3UJuRDDWg/JX3JaA7xkOmEEemowGxvLx7U=";
+      "craft-atomic-0.1.0" = "sha256-5+3SXAbiqbl0iS0QR+Fv/Cmpz8/pcGfwZqXTTlHNgTE=";
+      "craft-i18n-0.1.0" = "sha256-5+3SXAbiqbl0iS0QR+Fv/Cmpz8/pcGfwZqXTTlHNgTE=";
+      "ecolor-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "eframe-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "egui-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "egui-wgpu-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "egui-winit-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "egui_extras-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "egui_glow-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "egui_system_font_provider-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "emath-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "epaint-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "epaint_default_fonts-0.37.0" = "sha256-D+4k4DHOKB+JAhlHnloXskBpVxVVKVI7dEuBOKdJw/k=";
+      "librqbit-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-bencode-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-buffers-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-clone-to-owned-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-core-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-dht-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-lsd-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-peer-protocol-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-sha1-wrapper-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-tracker-comms-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-upnp-9.1.0" = "sha256-KNMHNNUu/pnulEDVYXEE0WZtH22BLcEK3sw+JZo4Mxg=";
+      "librqbit-utp-0.7.0" = "sha256-hIYHHQTanM5RpFI+xjQ9nnKLK1pliIf9cVUAQGM+VAU=";
+      "naga-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "naga-types-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "wgpu-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "wgpu-core-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "wgpu-core-deps-apple-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "wgpu-core-deps-windows-linux-android-30.0.1" =
+        "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "wgpu-hal-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "wgpu-naga-bridge-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "wgpu-types-30.0.1" = "sha256-Xgrwfu4BxtDtOz0IpmMThX/Uiiq4cGiOciRrNpYKWGg=";
+      "windows-link-0.101.0" = "sha256-lKLjHLjTFy971w1AEj6Md/BU3O9Ob8H3zmQASdk2qRg=";
+      "windows-link-0.2.1" = "sha256-vljURt8SiqTvfOJYMgr9zWSBfNAcmFLHP1YNmFYBti4=";
+      "winit-0.30.13" = "sha256-HLWnX1Ny+DpW/Np6Q7h4FU7vS1nWVzr5nle3JAsVnnQ=";
     };
   };
 
@@ -127,36 +146,38 @@ rustPlatform.buildRustPackage {
     makeWrapper
     copyDesktopItems
     imagemagick
+    # 0.6.x builds BoringSSL and generates its bindings.
+    rustPlatform.bindgenHook
+    perl
+    gitMinimal
   ];
 
-  # cargoSetupHook sets AWS_LC_SYS_USE_SYSTEM; rustls's aws-lc-rs then links this instead of
-  # building its vendored copy.
-  buildInputs = [ aws-lc ];
+  # cargoSetupHook selects the system TLS and compression libraries.
+  buildInputs = [
+    aws-lc
+    zstd
+  ];
 
   postPatch = ''
-    # A Nix store copy is updated by Nix, never by MDM's in-place updater (which would try to
-    # replace a read-only store path). Install::System's assets() is empty.
+    # A Nix store copy is updated by Nix, never by MDM's in-place updater.
     substituteInPlace crates/tools/src/update.rs \
-      --replace-fail '    let Some(path) = exe.to_str() else {' \
-        '    // Modified by misterdm-nix (2026-11-10): Nix store copies are updated by Nix, so
-        // report them as Install::System; MDM offers no in-place update for it.
+      --replace-fail '        let dir = exe.parent().unwrap_or(Path::new("."));' \
+        '        // Modified by misterdm-nix (2026-12-25): Nix store copies are updated by Nix.
         if exe.starts_with("/nix/store/") {
             return Install::System;
         }
-        let Some(path) = exe.to_str() else {'
+        let dir = exe.parent().unwrap_or(Path::new("."));'
 
-    # Start with the session through the wrapper, so the autostart entry gets the same PATH as
-    # a launch from the desktop entry. The wrapper sets MDM_PROGRAM.
+    # Start with the session through the wrapper, so autostart gets its environment.
     substituteInPlace crates/app/src/unix.rs \
       --replace-fail '    std::env::var_os("APPIMAGE")
             .map(PathBuf::from)
-            .or_else(|| std::env::current_exe().ok())' \
-        '    // Modified by misterdm-nix (2026-11-10): prefer the wrapper since it sets MDM_PROGRAM.
-        // The autostart entry then starts the wrapper with the same environment.
+            .or_else(|| std::env::current_exe().ok().map(present))' \
+        '    // Modified by misterdm-nix (2026-12-25): prefer the wrapper since it sets MDM_PROGRAM.
         std::env::var_os("MDM_PROGRAM")
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("APPIMAGE").map(PathBuf::from))
-            .or_else(|| std::env::current_exe().ok())'
+            .or_else(|| std::env::current_exe().ok().map(present))'
   '';
 
   desktopItems = [
@@ -209,7 +230,7 @@ rustPlatform.buildRustPackage {
   meta = {
     description = "Download manager with torrents, video downloads and browser integration";
     homepage = "https://misterdownloadmanager.com";
-    changelog = "https://github.com/anefzaoui/misterdownloadmanager/blob/v0.5.2/CHANGELOG.md";
+    changelog = "https://github.com/anefzaoui/misterdownloadmanager/blob/v0.6.1/CHANGELOG.md";
     license = lib.licenses.gpl3Plus;
     mainProgram = "misterdownloadmanager";
     platforms = [ "x86_64-linux" ];
