@@ -39,6 +39,41 @@
               | grep -F "${misterdownloadmanager.version}"
             touch $out
           '';
+
+          download-smoke =
+            pkgs.runCommand "misterdownloadmanager-download-smoke"
+              {
+                nativeBuildInputs = [ pkgs.python3 ];
+              }
+              ''
+                ${pkgs.python3}/bin/python3 ${./tests/download_smoke.py} \
+                  ${misterdownloadmanager}/bin \
+                  ${misterdownloadmanager}/bin/.misterdownloadmanager-wrapped \
+                  ${misterdownloadmanager.version}
+                touch $out
+              '';
+
+          runtime-smoke =
+            pkgs.runCommand "misterdownloadmanager-runtime-smoke"
+              {
+                nativeBuildInputs = [
+                  pkgs.bash
+                  pkgs.coreutils
+                  pkgs.gnugrep
+                  pkgs.xvfb
+                  pkgs.xdotool
+                  pkgs.xwininfo
+                  pkgs.imagemagick
+                  pkgs.mesa
+                ];
+              }
+              ''
+                export LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri
+                export __EGL_VENDOR_LIBRARY_FILENAMES=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json
+                bash ${./tests/runtime_smoke.sh} \
+                  ${misterdownloadmanager}/bin/misterdownloadmanager \
+                  $out
+              '';
         }
       );
 
