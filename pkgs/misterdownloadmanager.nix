@@ -74,7 +74,7 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "anefzaoui";
     repo = "misterdownloadmanager";
-    rev = "v0.6.1";
+    rev = "1783656c2da093d0f402bed3969c61a1152c1b0f";
     hash = "sha256-Gkg4uNnQ7q0V7jtV/kG6fTowvBcS9koZmLYXpM/1bWM=";
   };
 

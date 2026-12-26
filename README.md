@@ -137,6 +137,8 @@ Exercised while packaging this flake:
 - `nix build --impure --no-update-lock-file .#checks.x86_64-linux.download-smoke`: a real 3 MiB loopback HTTP download through the packaged wrapper, using range requests and verifying the `done` event and SHA-256. It also checks the underlying app and other programs are x86-64 ELF files and checks the MCP version.
 - `nix build --impure --no-update-lock-file .#checks.x86_64-linux.runtime-smoke`: `--self-check`, isolated `--headless` startup and SIGTERM shutdown with remote control disabled, and a private Xvfb launch using Mesa llvmpipe that created the main window titled "Mister Download Manager 0.6.1" and the first-run language chooser. The check output includes `gui.png` and the window tree.
 
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs the CLI, download-smoke, and runtime-smoke targets on pushes to `main`, pull requests, and manual dispatches.
+
 Not exercised:
 
 - a real external HTTPS download through `misterdownloadmanager-cli --json get` (loopback HTTP is covered above)
@@ -153,11 +155,12 @@ macOS and Windows; this packaging does not.
 
 ## Updating
 
-Change `version` and `rev` (or tag) in
+Change `version` and set `rev` to the new **full upstream commit** in
 [`pkgs/misterdownloadmanager.nix`](pkgs/misterdownloadmanager.nix), refresh the
 `src` hash and `pkgs/Cargo.lock`, and update the `outputHashes` if upstream's
 `[patch.crates-io]` revisions change. `nix build` reports a mismatched hash or
-a missing `outputHashes` entry with the value it expected.
+a missing `outputHashes` entry with the value it expected. After updating, run
+the checks listed under [Verification](#verification) before opening a pull request.
 
 ## License
 
