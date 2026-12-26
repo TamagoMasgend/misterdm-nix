@@ -134,11 +134,13 @@ Exercised while packaging this flake:
 - `nix flake check --impure --no-update-lock-file`
 - all four expected executables present in the installed output
 - `misterdownloadmanager-cli --version` → `mdm-cli 0.6.1`
+- `nix build --impure --no-update-lock-file .#checks.x86_64-linux.download-smoke`: a real 3 MiB loopback HTTP download through the packaged wrapper, using range requests and verifying the `done` event and SHA-256. It also checks the underlying app and other programs are x86-64 ELF files and checks the MCP version.
+- `nix build --impure --no-update-lock-file .#checks.x86_64-linux.runtime-smoke`: `--self-check`, isolated `--headless` startup and SIGTERM shutdown with remote control disabled, and a private Xvfb launch using Mesa llvmpipe that created the main window titled "Mister Download Manager 0.6.1" and the first-run language chooser. The check output includes `gui.png` and the window tree.
 
 Not exercised:
 
-- a real HTTPS download through `misterdownloadmanager-cli --json get`
-- a headless GUI launch or headless server mode (`--headless`)
+- a real external HTTPS download through `misterdownloadmanager-cli --json get` (loopback HTTP is covered above)
+- interacting with the GUI beyond its initial windows
 - installing the browser extension from the store
 - completing a file-dialog interaction through the desktop portal
 - an actual video download with `yt-dlp`/`ffmpeg`
